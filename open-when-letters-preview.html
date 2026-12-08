@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#170d35">
+<title>Open When Letters</title>
+<style>
+  :root {
+    --night:#170d35; --night2:#25134b; --lav:#cbb7ff; --glow:#b99aff;
+    --paper:#fff9f2; --ink:#49365f; --muted:#8b789e;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; }
+  body {
+    min-height:100vh; overflow-x:hidden; color:#f8f1ff;
+    font-family: Georgia, "Times New Roman", serif;
+    background:
+      radial-gradient(ellipse at 50% 20%, rgba(106,70,170,.32), transparent 48%),
+      radial-gradient(ellipse at 15% 85%, rgba(76,47,132,.22), transparent 40%),
+      linear-gradient(155deg,#100923 0%,#1b103d 48%,#100a27 100%);
+  }
+  #sky { position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+  .star {
+    position:absolute; width:2px; height:2px; border-radius:50%; background:#fff;
+    box-shadow:0 0 7px 2px rgba(220,205,255,.65); opacity:.5;
+    animation:twinkle var(--dur,3s) ease-in-out infinite alternate;
+  }
+  @keyframes twinkle { from{opacity:.2;transform:scale(.7)} to{opacity:1;transform:scale(1.45)} }
+  .moon {
+    position:fixed; top:7%; right:9%; width:76px; height:76px; border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#fffef0,#e8dcff 58%,#bba4e9 100%);
+    box-shadow:0 0 25px 8px rgba(215,197,255,.23),0 0 85px 24px rgba(180,151,255,.14);
+    opacity:.9; z-index:1; pointer-events:none;
+  }
+  .moon:after {
+    content:""; position:absolute; width:68px;height:68px;border-radius:50%;
+    background:#1a1039; left:22px;top:-9px;
+  }
+  .page { position:relative; z-index:2; width:min(100%,760px); margin:0 auto; padding:68px 20px 48px; }
+  .eyebrow { text-align:center; color:#c9b4f5; letter-spacing:.28em; text-transform:uppercase; font:10px Arial,sans-serif; }
+  h1 { text-align:center; font-size:clamp(34px,8vw,55px); font-weight:normal; line-height:1.05; margin:14px 0 12px; text-shadow:0 0 24px rgba(190,159,255,.35); }
+  .intro { text-align:center; max-width:440px; margin:0 auto 38px; color:#d5c9eb; font-size:15px; line-height:1.7; }
+  .letter-field { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; align-items:center; }
+  .envelope-card {
+    appearance:none; border:0; background:none; color:inherit; padding:10px 4px 14px;
+    cursor:pointer; font:inherit; min-width:0; text-align:center;
+    animation:float var(--float,5s) ease-in-out infinite; animation-delay:var(--delay,0s);
+    -webkit-tap-highlight-color:transparent;
+  }
+  @keyframes float { 0%,100%{transform:translateY(0) rotate(-1deg)} 50%{transform:translateY(-13px) rotate(1deg)} }
+  .envelope-wrap { position:relative; width:100%; max-width:190px; aspect-ratio:1.35; margin:0 auto 15px; filter:drop-shadow(0 12px 18px rgba(0,0,0,.28)); transition:transform .3s,filter .3s; }
+  .envelope-card:hover .envelope-wrap,.envelope-card:focus-visible .envelope-wrap { transform:translateY(-5px) scale(1.04); filter:drop-shadow(0 0 17px rgba(194,160,255,.5)); }
+  .env-back { position:absolute; inset:0; border-radius:8px; background:linear-gradient(145deg,#e8dfff,#a88bd8); border:1px solid rgba(255,255,255,.55); }
+  .env-front {
+    position:absolute; inset:0; border-radius:8px; overflow:hidden;
+    background:linear-gradient(145deg,#d9c7fa,#9d7bcf);
+    clip-path:polygon(0 0,50% 57%,100% 0,100% 100%,0 100%);
+  }
+  .env-front:after { content:"";position:absolute;inset:0;background:linear-gradient(35deg,rgba(255,255,255,.24),transparent 55%); }
+  .env-flap {
+    position:absolute;inset:0; background:linear-gradient(145deg,#f0e8ff,#b89ce5);
+    clip-path:polygon(0 0,100% 0,50% 62%); transform-origin:top; transition:transform .65s ease; z-index:3;
+    filter:drop-shadow(0 2px 2px rgba(58,30,91,.18));
+  }
+  .seal {
+    position:absolute; z-index:4; left:50%; top:51%; transform:translate(-50%,-50%);
+    width:34px;height:34px;border-radius:50%; display:grid;place-items:center;
+    color:#fff1ff; font-size:16px; background:radial-gradient(circle at 32% 28%,#d8a9e8,#8c4b9d 72%);
+    box-shadow:0 0 12px rgba(238,201,255,.6), inset 0 1px 3px rgba(255,255,255,.5);
+    border:1px solid rgba(255,255,255,.45); transition:opacity .25s,transform .4s;
+  }
+  .env-spark { position:absolute; z-index:5; color:#fff4c9; font-size:13px; text-shadow:0 0 9px #fff; }
+  .env-spark.one{left:8%;top:22%}.env-spark.two{right:9%;bottom:18%;font-size:10px}
+  .letter-title { display:block; color:#f4eaff; font-size:17px; line-height:1.3; }
+  .tap-hint { display:block; margin-top:6px; color:#bba9d9; font:9px Arial,sans-serif; letter-spacing:.17em; text-transform:uppercase; }
+  .envelope-card.opening .env-flap { transform:rotateX(180deg); }
+  .envelope-card.opening .seal { opacity:0; transform:translate(-50%,-50%) scale(.3); }
+  .envelope-card.opening .envelope-wrap { transform:scale(1.08); }
+  .footer-note { text-align:center; color:rgba(215,202,237,.6); font:10px Arial,sans-serif; letter-spacing:.14em; margin-top:44px; }
+
+  .overlay {
+    position:fixed; inset:0; z-index:10; display:none; align-items:center; justify-content:center;
+    padding:24px 15px; background:rgba(8,4,20,.78); backdrop-filter:blur(9px);
+  }
+  .overlay.show { display:flex; animation:fadeIn .35s ease both; }
+  @keyframes fadeIn { from{opacity:0}to{opacity:1} }
+  .letter-paper {
+    position:relative; width:min(100%,520px); max-height:86vh; overflow:auto;
+    padding:43px 30px 35px; color:var(--ink); border-radius:4px;
+    background:
+      radial-gradient(ellipse at 8% 8%,rgba(205,177,233,.24),transparent 28%),
+      radial-gradient(ellipse at 95% 90%,rgba(224,184,211,.2),transparent 27%),
+      linear-gradient(135deg,#fffdf8 0%,#fbf2f4 50%,#f5efff 100%);
+    box-shadow:0 0 0 1px rgba(255,255,255,.6),0 25px 90px rgba(0,0,0,.5),0 0 40px rgba(192,160,255,.18);
+    animation:paperIn .65s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes paperIn { from{opacity:0;transform:translateY(35px) scale(.94)} to{opacity:1;transform:translateY(0) scale(1)} }
+  .paper-border { position:absolute; inset:12px; border:1px solid rgba(164,130,190,.28); pointer-events:none; }
+  .paper-corner { position:absolute; color:#b99bcf; opacity:.65; font-size:19px; }
+  .paper-corner.tl{top:18px;left:20px}.paper-corner.tr{top:18px;right:20px}
+  .paper-corner.bl{bottom:18px;left:20px}.paper-corner.br{bottom:18px;right:20px}
+  .paper-moon { text-align:center; color:#b69bcf; font-size:19px; margin-bottom:12px; }
+  .paper-heading { text-align:center; font-weight:normal; font-size:27px; line-height:1.2; margin:0 0 25px; color:#76568f; }
+  .paper-text { white-space:pre-wrap; font-size:17px; line-height:1.85; margin:0; position:relative; z-index:1; }
+  .paper-bottom { text-align:center; color:#b69bcf; margin-top:27px; letter-spacing:.45em; font-size:13px; }
+  .close-btn {
+    display:block; margin:25px auto 0; border:1px solid rgba(170,143,197,.55);
+    border-radius:30px; padding:11px 24px; background:rgba(255,255,255,.65);
+    color:#76568f; font:11px Arial,sans-serif; letter-spacing:.13em; cursor:pointer;
+  }
+  .close-btn:hover { background:#fff; }
+  @media(max-width:560px) {
+    .page{padding:55px 16px 35px}
+    .moon{width:55px;height:55px;right:7%;top:5%}.moon:after{width:50px;height:50px;left:17px;top:-7px}
+    .intro{font-size:14px;margin-bottom:28px}
+    .letter-field{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px}
+    .envelope-card:last-child{grid-column:1 / -1;width:52%;justify-self:center}
+    .envelope-wrap{max-width:175px}
+    .letter-title{font-size:16px}
+    .letter-paper{padding:39px 25px 30px}
+    .paper-text{font-size:16px;line-height:1.8}
+  }
+  @media(prefers-reduced-motion:reduce) {
+    *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<div class="moon" aria-hidden="true"></div>
+
+<main class="page">
+  <div class="eyebrow">a little place under the stars</div>
+  <h1>Open When Letters</h1>
+  <p class="intro">Some words are meant for certain moments.<br>Choose an envelope, my darling. ✦</p>
+
+  <section class="letter-field" aria-label="Letters">
+    <button class="envelope-card" style="--delay:-.5s;--float:5.4s" onclick="openLetter(0)" aria-label="Open Sweet dreams letter">
+      <span class="envelope-wrap">
+        <span class="env-back"></span><span class="env-front"></span><span class="env-flap"></span>
+        <span class="env-spark one">✧</span><span class="env-spark two">✦</span><span class="seal">✧</span>
+      </span>
+      <span class="letter-title">Sweet dreams</span><span class="tap-hint">open this letter</span>
+    </button>
+
+    <button class="envelope-card" style="--delay:-2s;--float:6.1s" onclick="openLetter(1)" aria-label="Open Movie night letter">
+      <span class="envelope-wrap">
+        <span class="env-back"></span><span class="env-front"></span><span class="env-flap"></span>
+        <span class="env-spark one">✧</span><span class="env-spark two">✦</span><span class="seal">♡</span>
+      </span>
+      <span class="letter-title">Movie night</span><span class="tap-hint">open this letter</span>
+    </button>
+
+    <button class="envelope-card" style="--delay:-1.2s;--float:5.8s" onclick="openLetter(2)" aria-label="Open Support letter">
+      <span class="envelope-wrap">
+        <span class="env-back"></span><span class="env-front"></span><span class="env-flap"></span>
+        <span class="env-spark one">✧</span><span class="env-spark two">✦</span><span class="seal">❀</span>
+      </span>
+      <span class="letter-title">Support</span><span class="tap-hint">open this letter</span>
+    </button>
+  </section>
+  <p class="footer-note">SEALED WITH A LITTLE MAGIC · ✦</p>
+</main>
+
+<div class="overlay" id="letterOverlay" role="dialog" aria-modal="true" aria-labelledby="paperTitle" onclick="overlayClick(event)">
+  <article class="letter-paper">
+    <div class="paper-border"></div>
+    <span class="paper-corner tl">✧</span><span class="paper-corner tr">❀</span>
+    <span class="paper-corner bl">❀</span><span class="paper-corner br">✧</span>
+    <div class="paper-moon">☾ ✦ ☽</div>
+    <h2 class="paper-heading" id="paperTitle"></h2>
+    <p class="paper-text" id="paperText"></p>
+    <div class="paper-bottom">✧ · ♡ · ✧</div>
+    <button class="close-btn" onclick="closeLetter()">BACK TO THE LETTERS</button>
+  </article>
+</div>
+
+<script>
+const letters = [
+  {
+    title: "Sweet dreams",
+    text: "I hope you sleep tight, and see a lot of beautiful dreams. I wish you to see me in your dreams and feel better about it. Good night, my darling. Wish you happiness forever."
+  },
+  {
+    title: "Movie night",
+    text: "l just want to invite you to our movie night, l mean website room. We'll watch Ride Your Wave and cry together. Also we'll talk a lot. Don't make me disappointed. Come to our chathouse."
+  },
+  {
+    title: "Support",
+    text: "Whatever will happen in your life, l'll still be with you. I'll be next to you and support you all the time. I won't let you feel lonely or be alone. I'll be your shoulder, your support, your back, your motivation, the source of your happiness. I'll be with you."
+  }
+];
+
+const sky = document.getElementById("sky");
+for (let i=0; i<105; i++) {
+  const star = document.createElement("span");
+  star.className = "star";
+  star.style.left = Math.random()*100 + "%";
+  star.style.top = Math.random()*100 + "%";
+  star.style.setProperty("--dur", (2.1 + Math.random()*4.2) + "s");
+  star.style.animationDelay = (-Math.random()*5) + "s";
+  if (Math.random() > .82) { star.style.width="3px"; star.style.height="3px"; }
+  sky.appendChild(star);
+}
+
+let openingTimer;
+function openLetter(index) {
+  const cards = document.querySelectorAll(".envelope-card");
+  const card = cards[index];
+  card.classList.add("opening");
+  clearTimeout(openingTimer);
+  openingTimer = setTimeout(() => {
+    document.getElementById("paperTitle").textContent = letters[index].title;
+    document.getElementById("paperText").textContent = letters[index].text;
+    document.getElementById("letterOverlay").classList.add("show");
+    document.body.style.overflow = "hidden";
+  }, 520);
+}
+function closeLetter() {
+  document.getElementById("letterOverlay").classList.remove("show");
+  document.body.style.overflow = "";
+  document.querySelectorAll(".envelope-card").forEach(card => card.classList.remove("opening"));
+}
+function overlayClick(event) {
+  if (event.target.id === "letterOverlay") closeLetter();
+}
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeLetter();
+});
+</script>
+</body>
+</html>
