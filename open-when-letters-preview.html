@@ -5,21 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#170d35">
 <title>Open When Letters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
   :root {
-    --night:#170d35; --night2:#25134b; --lav:#cbb7ff; --glow:#b99aff;
-    --paper:#fff9f2; --ink:#49365f; --muted:#8b789e;
+    --night:#170d35;
+    --ink:#3d2b1f;
+    --cream-paper:#f8f0dc;
+    --cream-edge:#e5d3b3;
   }
   * { box-sizing:border-box; }
   html,body { margin:0; min-height:100%; }
   body {
     min-height:100vh; overflow-x:hidden; color:#f8f1ff;
-    font-family: Georgia, "Times New Roman", serif;
+    font-family: 'Cormorant Garamond', Georgia, serif;
     background:
       radial-gradient(ellipse at 50% 20%, rgba(106,70,170,.32), transparent 48%),
       radial-gradient(ellipse at 15% 85%, rgba(76,47,132,.22), transparent 40%),
       linear-gradient(155deg,#100923 0%,#1b103d 48%,#100a27 100%);
   }
+
   #sky { position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
   .star {
     position:absolute; width:2px; height:2px; border-radius:50%; background:#fff;
@@ -27,6 +33,7 @@
     animation:twinkle var(--dur,3s) ease-in-out infinite alternate;
   }
   @keyframes twinkle { from{opacity:.2;transform:scale(.7)} to{opacity:1;transform:scale(1.45)} }
+
   .moon {
     position:fixed; top:7%; right:9%; width:76px; height:76px; border-radius:50%;
     background:radial-gradient(circle at 35% 35%,#fffef0,#e8dcff 58%,#bba4e9 100%);
@@ -37,92 +44,261 @@
     content:""; position:absolute; width:68px;height:68px;border-radius:50%;
     background:#1a1039; left:22px;top:-9px;
   }
-  .page { position:relative; z-index:2; width:min(100%,760px); margin:0 auto; padding:68px 20px 48px; }
-  .eyebrow { text-align:center; color:#c9b4f5; letter-spacing:.28em; text-transform:uppercase; font:10px Arial,sans-serif; }
-  h1 { text-align:center; font-size:clamp(34px,8vw,55px); font-weight:normal; line-height:1.05; margin:14px 0 12px; text-shadow:0 0 24px rgba(190,159,255,.35); }
-  .intro { text-align:center; max-width:440px; margin:0 auto 38px; color:#d5c9eb; font-size:15px; line-height:1.7; }
-  .letter-field { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; align-items:center; }
-  .envelope-card {
-    appearance:none; border:0; background:none; color:inherit; padding:10px 4px 14px;
-    cursor:pointer; font:inherit; min-width:0; text-align:center;
-    animation:float var(--float,5s) ease-in-out infinite; animation-delay:var(--delay,0s);
-    -webkit-tap-highlight-color:transparent;
-  }
-  @keyframes float { 0%,100%{transform:translateY(0) rotate(-1deg)} 50%{transform:translateY(-13px) rotate(1deg)} }
-  .envelope-wrap { position:relative; width:100%; max-width:190px; aspect-ratio:1.35; margin:0 auto 15px; filter:drop-shadow(0 12px 18px rgba(0,0,0,.28)); transition:transform .3s,filter .3s; }
-  .envelope-card:hover .envelope-wrap,.envelope-card:focus-visible .envelope-wrap { transform:translateY(-5px) scale(1.04); filter:drop-shadow(0 0 17px rgba(194,160,255,.5)); }
-  .env-back { position:absolute; inset:0; border-radius:8px; background:linear-gradient(145deg,#e8dfff,#a88bd8); border:1px solid rgba(255,255,255,.55); }
-  .env-front {
-    position:absolute; inset:0; border-radius:8px; overflow:hidden;
-    background:linear-gradient(145deg,#d9c7fa,#9d7bcf);
-    clip-path:polygon(0 0,50% 57%,100% 0,100% 100%,0 100%);
-  }
-  .env-front:after { content:"";position:absolute;inset:0;background:linear-gradient(35deg,rgba(255,255,255,.24),transparent 55%); }
-  .env-flap {
-    position:absolute;inset:0; background:linear-gradient(145deg,#f0e8ff,#b89ce5);
-    clip-path:polygon(0 0,100% 0,50% 62%); transform-origin:top; transition:transform .65s ease; z-index:3;
-    filter:drop-shadow(0 2px 2px rgba(58,30,91,.18));
-  }
-  .seal {
-    position:absolute; z-index:4; left:50%; top:51%; transform:translate(-50%,-50%);
-    width:34px;height:34px;border-radius:50%; display:grid;place-items:center;
-    color:#fff1ff; font-size:16px; background:radial-gradient(circle at 32% 28%,#d8a9e8,#8c4b9d 72%);
-    box-shadow:0 0 12px rgba(238,201,255,.6), inset 0 1px 3px rgba(255,255,255,.5);
-    border:1px solid rgba(255,255,255,.45); transition:opacity .25s,transform .4s;
-  }
-  .env-spark { position:absolute; z-index:5; color:#fff4c9; font-size:13px; text-shadow:0 0 9px #fff; }
-  .env-spark.one{left:8%;top:22%}.env-spark.two{right:9%;bottom:18%;font-size:10px}
-  .letter-title { display:block; color:#f4eaff; font-size:17px; line-height:1.3; }
-  .tap-hint { display:block; margin-top:6px; color:#bba9d9; font:9px Arial,sans-serif; letter-spacing:.17em; text-transform:uppercase; }
-  .envelope-card.opening .env-flap { transform:rotateX(180deg); }
-  .envelope-card.opening .seal { opacity:0; transform:translate(-50%,-50%) scale(.3); }
-  .envelope-card.opening .envelope-wrap { transform:scale(1.08); }
-  .footer-note { text-align:center; color:rgba(215,202,237,.6); font:10px Arial,sans-serif; letter-spacing:.14em; margin-top:44px; }
 
+  .page { position:relative; z-index:2; width:min(100%,820px); margin:0 auto; padding:64px 20px 48px; }
+  .eyebrow { text-align:center; color:#c9b4f5; letter-spacing:.28em; text-transform:uppercase; font:10px Arial,sans-serif; }
+  h1 { text-align:center; font-size:clamp(36px,8vw,58px); font-weight:normal; line-height:1.05; margin:14px 0 12px; text-shadow:0 0 24px rgba(190,159,255,.35); }
+  .intro { text-align:center; max-width:440px; margin:0 auto 42px; color:#d5c9eb; font-size:17px; line-height:1.6; font-style:italic; }
+
+  .letter-field {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; align-items:center;
+    perspective: 1000px;
+  }
+
+  /* Uçan kağız zərf animasiyası */
+  .envelope-card {
+    appearance:none; border:0; background:none; color:inherit; padding:12px 6px 16px;
+    cursor:pointer; font:inherit; min-width:0; text-align:center;
+    animation:flyFloat var(--float,6s) ease-in-out infinite;
+    animation-delay:var(--delay,0s);
+    -webkit-tap-highlight-color:transparent;
+    position:relative;
+  }
+  @keyframes flyFloat {
+    0%, 100% { transform: translate(0px, 0px) rotate(-2deg); }
+    25% { transform: translate(4px, -14px) rotate(1.5deg); }
+    50% { transform: translate(-3px, -22px) rotate(-1deg); }
+    75% { transform: translate(-5px, -10px) rotate(2deg); }
+  }
+  .envelope-card:hover { animation-play-state: paused; }
+
+  /* Kağız fakturalı zərf gövdəsi */
+  .envelope-wrap {
+    position:relative; width:100%; max-width:215px; aspect-ratio:1.42; margin:0 auto;
+    filter:drop-shadow(0 16px 22px rgba(0,0,0,.42));
+    transition:transform .35s ease, filter .35s ease;
+    transform-style: preserve-3d;
+  }
+  .envelope-card:hover .envelope-wrap,
+  .envelope-card:focus-visible .envelope-wrap {
+    transform:translateY(-6px) scale(1.04);
+    filter:drop-shadow(0 18px 26px rgba(235, 200, 145, 0.35));
+  }
+
+  /* İsti vintage kağız teksturası */
+  .paper-texture {
+    background-color: #e6d5b8;
+    background-image:
+      radial-gradient(rgba(139, 108, 66, 0.14) 1px, transparent 0),
+      radial-gradient(rgba(92, 68, 38, 0.08) 1px, transparent 0),
+      linear-gradient(135deg, #efe2c9 0%, #dec7a1 52%, #cbb082 100%);
+    background-size: 18px 18px, 27px 27px, 100% 100%;
+    background-position: 0 0, 9px 11px, 0 0;
+  }
+
+  .env-back {
+    position:absolute; inset:0; border-radius:5px;
+    background: linear-gradient(160deg, #cbb084, #a98b5e);
+    border:1px solid rgba(255, 245, 225, 0.45);
+    box-shadow: inset 0 0 18px rgba(74, 52, 26, 0.28);
+  }
+
+  /* Zərfin içindən çıxan krem rəngli kağız önizləməsi */
+  .env-peek-paper {
+    position:absolute; left:7%; right:7%; top:10%; bottom:10%;
+    background: var(--cream-paper);
+    border-radius: 3px;
+    box-shadow: 0 -2px 8px rgba(0,0,0,0.15);
+    z-index: 1;
+    transition: transform .6s cubic-bezier(.2,.8,.2,1);
+  }
+  .envelope-card.opening .env-peek-paper {
+    transform: translateY(-38%);
+  }
+
+  .env-front {
+    position:absolute; inset:0; border-radius:5px; overflow:hidden; z-index:2;
+    clip-path:polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+    box-shadow: inset 0 -6px 14px rgba(88, 62, 30, 0.22);
+  }
+  .env-front:before {
+    content:""; position:absolute; inset:0;
+    background: linear-gradient(180deg, rgba(65,44,20,0.15) 0%, transparent 35%);
+  }
+
+  .env-flap {
+    position:absolute; inset:0; z-index:3;
+    clip-path:polygon(0 0, 100% 0, 50% 60%);
+    transform-origin:top;
+    transition:transform .65s cubic-bezier(.4, 0, .2, 1) .25s, z-index 0s .45s;
+    filter:drop-shadow(0 3px 4px rgba(56, 37, 16, 0.32));
+  }
+  .envelope-card.opening .env-flap {
+    transform:rotateX(180deg);
+    z-index: 0;
+  }
+
+  /* Möhürün altındakı xırda vintage yazı (zərfin üzərində) */
+  .env-vintage-label {
+    position: absolute;
+    z-index: 4;
+    left: 50%;
+    top: 72%;
+    transform: translateX(-50%);
+    width: 86%;
+    font-family: 'Pinyon Script', cursive;
+    font-size: 17px;
+    line-height: 1.05;
+    color: #5c3d24;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.45);
+    letter-spacing: 0.02em;
+    pointer-events: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .env-vintage-sub {
+    display: block;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 7.5px;
+    font-style: italic;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #7d583a;
+    margin-top: 1px;
+  }
+
+  /* Mum Möhür və Qırılma/Parıldama Effekti */
+  .seal-box {
+    position:absolute; z-index:5; left:50%; top:50%;
+    transform:translate(-50%,-50%);
+    width:38px; height:38px;
+    pointer-events:none;
+  }
+  .seal-half {
+    position:absolute; inset:0; border-radius:50%;
+    display:grid; place-items:center;
+    color:#fbe8d3; font-size:15px;
+    background:radial-gradient(circle at 35% 30%, #b83b3b 0%, #821d1d 65%, #591010 100%);
+    box-shadow:
+      0 3px 7px rgba(40, 10, 10, 0.45),
+      inset 0 1px 3px rgba(255, 210, 210, 0.5),
+      inset 0 -2px 4px rgba(45, 5, 5, 0.6);
+    border:1.5px solid rgba(235, 165, 155, 0.35);
+    transition: transform .48s cubic-bezier(.2,.9,.3,1), opacity .45s ease .12s, filter .25s;
+  }
+  .seal-left {
+    clip-path: polygon(0 0, 54% 0, 44% 35%, 56% 68%, 46% 100%, 0 100%);
+  }
+  .seal-right {
+    clip-path: polygon(54% 0, 100% 0, 100% 100%, 46% 100%, 56% 68%, 44% 35%);
+  }
+
+  /* Möhürə basanda parıldama halqası və qığılcımlar */
+  .seal-flash {
+    position:absolute; inset:-14px; border-radius:50%;
+    background: radial-gradient(circle, rgba(255,248,210,0.95) 0%, rgba(255,215,130,0.6) 40%, transparent 72%);
+    opacity:0; transform:scale(0.3); pointer-events:none;
+  }
+  .sparkle-particle {
+    position:absolute; left:50%; top:50%;
+    color:#fff6cc; font-size:12px;
+    text-shadow: 0 0 8px #ffd97d, 0 0 14px #fff;
+    opacity:0; pointer-events:none;
+  }
+
+  /* Möhür qırılma və parıldama animasiyası (.breaking) */
+  .envelope-card.breaking .seal-flash {
+    animation: sealShine .55s ease-out forwards;
+  }
+  @keyframes sealShine {
+    0% { opacity:0; transform:scale(0.3); }
+    35% { opacity:1; transform:scale(1.35); }
+    100% { opacity:0; transform:scale(1.8); }
+  }
+  .envelope-card.breaking .seal-left {
+    filter: brightness(1.5);
+    transform: translate(-11px, 6px) rotate(-24deg) scale(0.88);
+    opacity: 0;
+  }
+  .envelope-card.breaking .seal-right {
+    filter: brightness(1.5);
+    transform: translate(11px, 7px) rotate(26deg) scale(0.88);
+    opacity: 0;
+  }
+  .envelope-card.breaking .sp1 { animation: burst1 .6s ease-out forwards; }
+  .envelope-card.breaking .sp2 { animation: burst2 .6s ease-out forwards; }
+  .envelope-card.breaking .sp3 { animation: burst3 .6s ease-out forwards; }
+  .envelope-card.breaking .sp4 { animation: burst4 .6s ease-out forwards; }
+
+  @keyframes burst1 { 0%{opacity:1;transform:translate(-50%,-50%) scale(.5)} 100%{opacity:0;transform:translate(-34px,-28px) scale(1.2)} }
+  @keyframes burst2 { 0%{opacity:1;transform:translate(-50%,-50%) scale(.5)} 100%{opacity:0;transform:translate(26px,-30px) scale(1.1)} }
+  @keyframes burst3 { 0%{opacity:1;transform:translate(-50%,-50%) scale(.5)} 100%{opacity:0;transform:translate(-28px,22px) scale(1)} }
+  @keyframes burst4 { 0%{opacity:1;transform:translate(-50%,-50%) scale(.5)} 100%{opacity:0;transform:translate(30px,20px) scale(1.2)} }
+
+  .footer-note { text-align:center; color:rgba(215,202,237,.6); font:10px Arial,sans-serif; letter-spacing:.16em; margin-top:46px; }
+
+  /* Açılanda çıxan krem rəngli məktub kağızı */
   .overlay {
     position:fixed; inset:0; z-index:10; display:none; align-items:center; justify-content:center;
-    padding:24px 15px; background:rgba(8,4,20,.78); backdrop-filter:blur(9px);
+    padding:24px 15px; background:rgba(8,4,20,.8); backdrop-filter:blur(9px);
   }
   .overlay.show { display:flex; animation:fadeIn .35s ease both; }
   @keyframes fadeIn { from{opacity:0}to{opacity:1} }
+
   .letter-paper {
     position:relative; width:min(100%,520px); max-height:86vh; overflow:auto;
-    padding:43px 30px 35px; color:var(--ink); border-radius:4px;
-    background:
-      radial-gradient(ellipse at 8% 8%,rgba(205,177,233,.24),transparent 28%),
-      radial-gradient(ellipse at 95% 90%,rgba(224,184,211,.2),transparent 27%),
-      linear-gradient(135deg,#fffdf8 0%,#fbf2f4 50%,#f5efff 100%);
-    box-shadow:0 0 0 1px rgba(255,255,255,.6),0 25px 90px rgba(0,0,0,.5),0 0 40px rgba(192,160,255,.18);
-    animation:paperIn .65s cubic-bezier(.2,.8,.2,1) both;
+    padding:46px 34px 36px; color:var(--ink); border-radius:4px;
+    background-color: var(--cream-paper);
+    background-image:
+      radial-gradient(ellipse at 12% 10%, rgba(214, 189, 146, 0.35), transparent 38%),
+      radial-gradient(ellipse at 90% 92%, rgba(204, 176, 130, 0.32), transparent 36%),
+      radial-gradient(rgba(130, 102, 65, 0.08) 1px, transparent 0),
+      linear-gradient(165deg, #fcf6e8 0%, #f6ebd4 52%, #efe0c2 100%);
+    background-size: 100% 100%, 100% 100%, 20px 20px, 100% 100%;
+    box-shadow:
+      0 0 0 1px rgba(255,248,232,.7),
+      inset 0 0 32px rgba(186, 155, 108, 0.32),
+      0 26px 85px rgba(0,0,0,.6);
+    animation:paperUnfold .7s cubic-bezier(.18,.85,.25,1) both;
   }
-  @keyframes paperIn { from{opacity:0;transform:translateY(35px) scale(.94)} to{opacity:1;transform:translateY(0) scale(1)} }
-  .paper-border { position:absolute; inset:12px; border:1px solid rgba(164,130,190,.28); pointer-events:none; }
-  .paper-corner { position:absolute; color:#b99bcf; opacity:.65; font-size:19px; }
+  @keyframes paperUnfold {
+    0% { opacity:0; transform:translateY(55px) scale(.86) rotateX(12deg); }
+    100% { opacity:1; transform:translateY(0) scale(1) rotateX(0deg); }
+  }
+
+  .paper-border { position:absolute; inset:13px; border:1px solid rgba(145, 110, 68, 0.32); pointer-events:none; }
+  .paper-corner { position:absolute; color:#9e784b; opacity:.7; font-size:18px; }
   .paper-corner.tl{top:18px;left:20px}.paper-corner.tr{top:18px;right:20px}
   .paper-corner.bl{bottom:18px;left:20px}.paper-corner.br{bottom:18px;right:20px}
-  .paper-moon { text-align:center; color:#b69bcf; font-size:19px; margin-bottom:12px; }
-  .paper-heading { text-align:center; font-weight:normal; font-size:27px; line-height:1.2; margin:0 0 25px; color:#76568f; }
-  .paper-text { white-space:pre-wrap; font-size:17px; line-height:1.85; margin:0; position:relative; z-index:1; }
-  .paper-bottom { text-align:center; color:#b69bcf; margin-top:27px; letter-spacing:.45em; font-size:13px; }
+  .paper-moon { text-align:center; color:#9c7548; font-size:18px; margin-bottom:10px; }
+  .paper-heading {
+    text-align:center; font-family:'Pinyon Script', cursive; font-weight:normal;
+    font-size:38px; line-height:1.15; margin:0 0 22px; color:#5e3e22;
+  }
+  .paper-text {
+    white-space:pre-wrap; font-size:18px; line-height:1.85; margin:0;
+    position:relative; z-index:1; color:#3d2b1f;
+  }
+  .paper-bottom { text-align:center; color:#9c7548; margin-top:28px; letter-spacing:.45em; font-size:13px; }
   .close-btn {
-    display:block; margin:25px auto 0; border:1px solid rgba(170,143,197,.55);
-    border-radius:30px; padding:11px 24px; background:rgba(255,255,255,.65);
-    color:#76568f; font:11px Arial,sans-serif; letter-spacing:.13em; cursor:pointer;
+    display:block; margin:25px auto 0; border:1px solid rgba(145, 110, 68, 0.5);
+    border-radius:30px; padding:10px 24px; background:rgba(255, 250, 240, 0.75);
+    color:#5e3e22; font:11px Arial,sans-serif; letter-spacing:.14em; cursor:pointer;
+    transition: background .2s;
   }
-  .close-btn:hover { background:#fff; }
-  @media(max-width:560px) {
-    .page{padding:55px 16px 35px}
+  .close-btn:hover { background:#fffdf8; }
+
+  @media(max-width:580px) {
+    .page{padding:54px 14px 35px}
     .moon{width:55px;height:55px;right:7%;top:5%}.moon:after{width:50px;height:50px;left:17px;top:-7px}
-    .intro{font-size:14px;margin-bottom:28px}
-    .letter-field{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 10px}
-    .envelope-card:last-child{grid-column:1 / -1;width:52%;justify-self:center}
-    .envelope-wrap{max-width:175px}
-    .letter-title{font-size:16px}
-    .letter-paper{padding:39px 25px 30px}
-    .paper-text{font-size:16px;line-height:1.8}
-  }
-  @media(prefers-reduced-motion:reduce) {
-    *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}
+    .intro{font-size:15px;margin-bottom:30px}
+    .letter-field{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
+    .envelope-card:last-child{grid-column:1 / -1;width:54%;justify-self:center}
+    .envelope-wrap{max-width:185px}
+    .env-vintage-label{font-size:15px}
+    .letter-paper{padding:38px 24px 28px}
+    .paper-text{font-size:17px;line-height:1.8}
   }
 </style>
 </head>
@@ -133,34 +309,92 @@
 <main class="page">
   <div class="eyebrow">a little place under the stars</div>
   <h1>Open When Letters</h1>
-  <p class="intro">Some words are meant for certain moments.<br>Choose an envelope, my darling. ✦</p>
+  <p class="intro">Some words are meant for certain moments.<br>Tap the wax seal to break it open, my darling. ✦</p>
 
   <section class="letter-field" aria-label="Letters">
-    <button class="envelope-card" style="--delay:-.5s;--float:5.4s" onclick="openLetter(0)" aria-label="Open Sweet dreams letter">
+    <!-- Zərf 1 -->
+    <button class="envelope-card" style="--delay:-.5s;--float:5.6s" onclick="openLetter(0)" aria-label="Open Sweet dreams letter">
       <span class="envelope-wrap">
-        <span class="env-back"></span><span class="env-front"></span><span class="env-flap"></span>
-        <span class="env-spark one">✧</span><span class="env-spark two">✦</span><span class="seal">✧</span>
+        <span class="env-back"></span>
+        <span class="env-peek-paper"></span>
+        <span class="env-front paper-texture"></span>
+        <span class="env-flap paper-texture"></span>
+
+        <!-- Möhür -->
+        <span class="seal-box">
+          <span class="seal-flash"></span>
+          <span class="sparkle-particle sp1">✦</span>
+          <span class="sparkle-particle sp2">✧</span>
+          <span class="sparkle-particle sp3">✦</span>
+          <span class="sparkle-particle sp4">✧</span>
+          <span class="seal-half seal-left">✧</span>
+          <span class="seal-half seal-right">✧</span>
+        </span>
+
+        <!-- Möhürün altında xırda vintage yazı -->
+        <span class="env-vintage-label">
+          Sweet dreams
+          <span class="env-vintage-sub">open when</span>
+        </span>
       </span>
-      <span class="letter-title">Sweet dreams</span><span class="tap-hint">open this letter</span>
     </button>
 
-    <button class="envelope-card" style="--delay:-2s;--float:6.1s" onclick="openLetter(1)" aria-label="Open Movie night letter">
+    <!-- Zərf 2 -->
+    <button class="envelope-card" style="--delay:-2.1s;--float:6.3s" onclick="openLetter(1)" aria-label="Open Movie night letter">
       <span class="envelope-wrap">
-        <span class="env-back"></span><span class="env-front"></span><span class="env-flap"></span>
-        <span class="env-spark one">✧</span><span class="env-spark two">✦</span><span class="seal">♡</span>
+        <span class="env-back"></span>
+        <span class="env-peek-paper"></span>
+        <span class="env-front paper-texture"></span>
+        <span class="env-flap paper-texture"></span>
+
+        <!-- Möhür -->
+        <span class="seal-box">
+          <span class="seal-flash"></span>
+          <span class="sparkle-particle sp1">✦</span>
+          <span class="sparkle-particle sp2">✧</span>
+          <span class="sparkle-particle sp3">✦</span>
+          <span class="sparkle-particle sp4">✧</span>
+          <span class="seal-half seal-left">♡</span>
+          <span class="seal-half seal-right">♡</span>
+        </span>
+
+        <!-- Möhürün altında xırda vintage yazı -->
+        <span class="env-vintage-label">
+          Movie night
+          <span class="env-vintage-sub">open when</span>
+        </span>
       </span>
-      <span class="letter-title">Movie night</span><span class="tap-hint">open this letter</span>
     </button>
 
-    <button class="envelope-card" style="--delay:-1.2s;--float:5.8s" onclick="openLetter(2)" aria-label="Open Support letter">
+    <!-- Zərf 3 -->
+    <button class="envelope-card" style="--delay:-1.3s;--float:5.9s" onclick="openLetter(2)" aria-label="Open Support letter">
       <span class="envelope-wrap">
-        <span class="env-back"></span><span class="env-front"></span><span class="env-flap"></span>
-        <span class="env-spark one">✧</span><span class="env-spark two">✦</span><span class="seal">❀</span>
+        <span class="env-back"></span>
+        <span class="env-peek-paper"></span>
+        <span class="env-front paper-texture"></span>
+        <span class="env-flap paper-texture"></span>
+
+        <!-- Möhür -->
+        <span class="seal-box">
+          <span class="seal-flash"></span>
+          <span class="sparkle-particle sp1">✦</span>
+          <span class="sparkle-particle sp2">✧</span>
+          <span class="sparkle-particle sp3">✦</span>
+          <span class="sparkle-particle sp4">✧</span>
+          <span class="seal-half seal-left">❀</span>
+          <span class="seal-half seal-right">❀</span>
+        </span>
+
+        <!-- Möhürün altında xırda vintage yazı -->
+        <span class="env-vintage-label">
+          Support
+          <span class="env-vintage-sub">open when</span>
+        </span>
       </span>
-      <span class="letter-title">Support</span><span class="tap-hint">open this letter</span>
     </button>
   </section>
-  <p class="footer-note">SEALED WITH A LITTLE MAGIC · ✦</p>
+
+  <p class="footer-note">SEALED IN WAX & STARLIGHT · ✦</p>
 </main>
 
 <div class="overlay" id="letterOverlay" role="dialog" aria-modal="true" aria-labelledby="paperTitle" onclick="overlayClick(event)">
@@ -184,11 +418,11 @@ const letters = [
   },
   {
     title: "Movie night",
-    text: "l just want to invite you to our movie night, l mean website room. We'll watch Ride Your Wave and cry together. Also we'll talk a lot. Don't make me disappointed. Come to our chathouse."
+    text: "I just want to invite you to our movie night, I mean website room. We'll watch Ride Your Wave and cry together. Also we'll talk a lot. Don't make me disappointed. Come to our chathouse."
   },
   {
     title: "Support",
-    text: "Whatever will happen in your life, l'll still be with you. I'll be next to you and support you all the time. I won't let you feel lonely or be alone. I'll be your shoulder, your support, your back, your motivation, the source of your happiness. I'll be with you."
+    text: "Whatever will happen in your life, I'll still be with you. I'll be next to you and support you all the time. I won't let you feel lonely or be alone. I'll be your shoulder, your support, your back, your motivation, the source of your happiness. I'll be with you."
   }
 ];
 
@@ -208,23 +442,36 @@ let openingTimer;
 function openLetter(index) {
   const cards = document.querySelectorAll(".envelope-card");
   const card = cards[index];
-  card.classList.add("opening");
+
+  // Əvvəlcə möhür parıldayır və iki yerə qırılır
+  card.classList.add("breaking");
+
+  // Ardınca zərfin qapağı açılır və krem kağız yuxarı sürüşür
+  setTimeout(() => {
+    card.classList.add("opening");
+  }, 180);
+
   clearTimeout(openingTimer);
   openingTimer = setTimeout(() => {
     document.getElementById("paperTitle").textContent = letters[index].title;
     document.getElementById("paperText").textContent = letters[index].text;
     document.getElementById("letterOverlay").classList.add("show");
     document.body.style.overflow = "hidden";
-  }, 520);
+  }, 820);
 }
+
 function closeLetter() {
   document.getElementById("letterOverlay").classList.remove("show");
   document.body.style.overflow = "";
-  document.querySelectorAll(".envelope-card").forEach(card => card.classList.remove("opening"));
+  document.querySelectorAll(".envelope-card").forEach(card => {
+    card.classList.remove("opening", "breaking");
+  });
 }
+
 function overlayClick(event) {
   if (event.target.id === "letterOverlay") closeLetter();
 }
+
 document.addEventListener("keydown", event => {
   if (event.key === "Escape") closeLetter();
 });
